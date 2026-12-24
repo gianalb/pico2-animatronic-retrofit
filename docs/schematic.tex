@@ -1,0 +1,199 @@
+\documentclass[border=0pt]{standalone}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[europeanresistors]{circuitikz}
+\usetikzlibrary{backgrounds}
+
+\definecolor{powerred}{RGB}{165, 28, 28}
+\definecolor{wirecol}{RGB}{30, 41, 59}
+\definecolor{icfill}{RGB}{255, 252, 235}
+\definecolor{icborder}{RGB}{127, 29, 29}
+\definecolor{zonefill}{RGB}{248, 250, 252}
+\definecolor{zoneborder}{RGB}{203, 213, 225}
+\definecolor{muted}{RGB}{100, 116, 139}
+\definecolor{framecol}{RGB}{51, 65, 85}
+
+\ctikzset{
+	bipoles/length=1.15cm,
+	diodes/scale=0.82,
+	capacitors/scale=0.85,
+	transistors/scale=1.0,
+	grounds/scale=0.85
+}
+
+\tikzset{
+	rail/.style={powerred, line width=1.25pt},
+	wire/.style={wirecol, line width=0.85pt},
+	zone/.style={fill=zonefill, draw=zoneborder, dashed, line width=0.6pt, rounded corners=2pt},
+	zonetitle/.style={font=\scriptsize\bfseries, text=muted, anchor=south},
+	icbox/.style={fill=icfill, draw=icborder, line width=1.05pt},
+	pinname/.style={font=\scriptsize\bfseries, text=wirecol},
+	pinnum/.style={font=\tiny, text=muted},
+	refdes/.style={font=\scriptsize\bfseries, text=wirecol},
+	val/.style={font=\scriptsize, text=muted}
+}
+
+\begin{document}
+	\begin{circuitikz}[font=\small, color=wirecol]
+		
+		\begin{scope}[on background layer]
+			\fill[white] (-1.2, -1.85) rectangle (24.8, 10.5);
+			
+			\draw[zone] (-0.5, -0.15) rectangle (4.4, 8.85);
+			\node[zonetitle] at (1.95, -0.03) {POWER \& DECOUPLING};
+			
+			\draw[zone] (4.7, -0.15) rectangle (8.05, 8.85);
+			\node[zonetitle] at (6.375, -0.03) {TRIGGER INPUT};
+			
+			\draw[zone] (8.35, -0.15) rectangle (11.85, 8.85);
+			\node[zonetitle] at (10.10, -0.03) {MICROCONTROLLER};
+			
+			\draw[zone] (12.15, 2.70) rectangle (17.35, 8.85);
+			\node[zonetitle] at (14.75, 2.80) {AUDIO AMPLIFIER};
+			
+			\draw[zone] (17.65, -0.15) rectangle (24.05, 8.85);
+			\node[zonetitle] at (20.85, -0.03) {MOTOR DRIVER STAGE};
+		\end{scope}
+		
+		\draw[rail] (1.0, 9.35) -- (22.1, 9.35)
+		node[midway, above=3pt, text=powerred, font=\footnotesize\bfseries]
+		{+4.5\,V RAIL \textnormal{\scriptsize(3$\times$ AA, 4.5\,V nom.)}};
+		
+		\draw[wire] (1.0, 0.85) node[ground]{}
+		-- (1.0, 1.45)
+		to[battery, l_={\shortstack[l]{\textbf{BT1}\\\scriptsize 3$\times$ AA\\\scriptsize 4.5\,V}}] (1.0, 4.15)
+		-- (1.0, 5.15);
+		\node[font=\scriptsize\bfseries] at (0.65, 3.8) {$+$};
+		\node[font=\scriptsize\bfseries] at (0.65, 1.8) {$-$};
+		
+		\draw[wire] (1.0, 5.15)
+		to[ospst, l={\shortstack[r]{\textbf{SW1}\\\scriptsize ON/OFF}}] (1.0, 7.45);
+		\draw[rail] (1.0, 7.45) -- (1.0, 9.35);
+		
+		\draw[muted, dashed, line width=0.65pt] (1.28, 6.25) -- (2.05, 6.25);
+		\node[muted, font=\scriptsize\bfseries] at (2.05, 6.25) {$\times$};
+		\node[muted, align=center, font=\tiny] at (2.05, 5.82) {3.17\,V tap\\(NC)};
+		
+		\draw[rail] (3.1, 9.35) node[circ, color=powerred]{} -- (3.1, 7.0);
+		\draw[wire] (3.1, 7.0)
+		to[pC, l={\shortstack[l]{\textbf{C1}\\\scriptsize $470\,\mu\text{F}$\\\scriptsize 10\,V}}] (3.1, 4.8)
+		-- (3.1, 0.85) node[ground]{};
+		\node[font=\scriptsize\bfseries] at (2.78, 6.35) {$+$};
+		
+		\draw[rail] (5.35, 9.35) node[circ, color=powerred]{} -- (5.35, 7.5);
+		\draw[wire] (5.35, 7.5)
+		to[push button, l={\shortstack[l]{\textbf{SW2}\\\scriptsize Foot\\\scriptsize Button}}] (5.35, 5.3)
+		-- (5.35, 3.3);
+		
+		\draw[wire] (5.35, 3.3)
+		to[R, l={\shortstack{\textbf{R1}\\\scriptsize $10\,\text{k}\Omega$}}] (7.4, 3.3)
+		node[circ]{};
+		\draw[wire] (7.4, 3.3)
+		to[R, l_={\shortstack[r]{\textbf{R2}\\\scriptsize $10\,\text{k}\Omega$}}] (7.4, 1.35)
+		-- (7.4, 0.85) node[ground]{};
+		\node[font=\tiny, text=muted] at (6.4, 4.45) {$V_{\text{GPIO}} \approx 2.25\,\text{V}$};
+		
+		\draw[wire] (7.4, 3.3) -- (8.75, 3.3);
+		
+		\draw[icbox] (8.75, 1.6) rectangle (11.35, 7.2);
+		\node[refdes, anchor=south west] at (8.75, 7.28) {U1};
+		\node[align=center, font=\footnotesize] at (10.05, 4.65)
+		{\textbf{Raspberry Pi}\\\textbf{Pico 2}\\[2pt]{\scriptsize\color{muted} RP2350}};
+		
+		\draw[rail] (10.05, 9.35) node[circ, color=powerred]{} -- (10.05, 7.2);
+		\node[pinnum, anchor=east] at (9.95, 7.5) {39};
+		\node[pinname, anchor=north] at (10.05, 7.12) {VSYS};
+		
+		\draw[wire] (10.05, 1.6) -- (10.05, 0.85) node[ground]{};
+		\node[pinnum, anchor=east] at (9.95, 1.32) {38};
+		\node[pinname, anchor=south] at (10.05, 1.68) {GND};
+		
+		\node[pinnum, anchor=south east] at (8.68, 3.34) {21};
+		\node[pinname, anchor=west] at (8.83, 3.3) {GP16};
+		
+		\node[pinname, anchor=east] at (11.27, 6.0) {GP0};
+		\node[pinnum, anchor=south west] at (11.42, 6.04) {1};
+		
+		\node[pinname, anchor=east] at (11.27, 2.3) {GP15};
+		\node[pinnum, anchor=south west] at (11.42, 2.34) {20};
+		
+		\draw[wire] (11.35, 6.0) -- (12.25, 6.0)
+		to[R, l={\shortstack{\textbf{R3}\\\scriptsize $1\,\text{k}\Omega$}}] (13.65, 6.0)
+		node[circ]{} -- (14.2, 6.0);
+		
+		\draw[wire] (13.65, 6.0)
+		to[C, l_={\shortstack[r]{\textbf{C3}\\\scriptsize $10\,\text{nF}$\\\tiny $15.9\,\text{kHz}$}}] (13.65, 4.25)
+		-- (13.65, 3.75) node[ground]{};
+		
+		\draw[icbox] (14.2, 4.7) rectangle (16.0, 7.2);
+		\node[refdes, anchor=south west] at (14.2, 7.28) {U2};
+		\node[align=center, font=\footnotesize] at (15.1, 5.95)
+		{\textbf{PAM8403}\\[1pt]{\scriptsize\color{muted} Class-D}};
+		
+		\draw[rail] (15.1, 9.35) node[circ, color=powerred]{} -- (15.1, 7.2);
+		\node[pinname, anchor=north] at (15.1, 7.12) {+5V};
+		\node[pinname, anchor=west] at (14.26, 6.0) {L};
+		\node[pinname, anchor=east] at (15.94, 6.4) {L+};
+		\node[pinname, anchor=east] at (15.94, 5.5) {L$-$};
+		\node[pinname, anchor=south] at (14.7, 4.76) {GND};
+		\node[pinname, anchor=south] at (15.5, 4.76) {G};
+		
+		\draw[wire] (14.7, 4.7) -- (14.7, 4.2) -- (15.5, 4.2) -- (15.5, 4.7);
+		\draw[wire] (15.1, 4.2) node[circ]{} -- (15.1, 3.75) node[ground]{};
+		
+		\draw[wire] (16.0, 6.4) -- (16.4, 6.4);
+		\draw[wire] (16.0, 5.5) -- (16.4, 5.5);
+		\draw[wire, fill=white] (16.4, 5.45) rectangle (16.66, 6.45);
+		\draw[wire, fill=white] (16.66, 5.45) -- (17.08, 5.05) -- (17.08, 6.85) -- (16.66, 6.45) -- cycle;
+		\node[align=center] at (16.72, 4.45) {\textbf{\scriptsize LS1}\\[-2pt]{\scriptsize\color{muted} Speaker}};
+		
+		\node[npn, tr circle] (Q1) at (20.4, 2.3) {};
+		\node[anchor=west, align=left] at (21.02, 2.3)
+		{\textbf{\scriptsize Q1}\\[-1pt]{\scriptsize BC337}\\[-2pt]{\tiny\color{muted} NPN}};
+		\node[pinnum] at (19.62, 2.04) {B};
+		\node[pinnum] at (20.6, 3.0) {C};
+		\node[pinnum] at (20.6, 1.6) {E};
+		
+		\draw[wire] (11.35, 2.3) -- (17.8, 2.3)
+		to[R, l={\shortstack{\textbf{R4}\\\scriptsize $470\,\Omega$}}] (Q1.B);
+		
+		\draw[wire] (Q1.E) -- (20.4, 0.85) node[ground]{};
+		\draw[wire] (Q1.C) -- (20.4, 4.6) node[circ]{};
+		\draw[wire] (18.8, 4.6) -- (22.1, 4.6);
+		
+		\draw[rail] (18.8, 9.35) node[circ, color=powerred]{} -- (18.8, 7.2);
+		\draw[wire] (18.8, 4.6) -- (18.8, 5.2)
+		to[D*, l={\shortstack[r]{\textbf{D1}\\\scriptsize 1N4007}}] (18.8, 7.2);
+		
+		\draw[rail] (20.4, 9.35) node[circ, color=powerred]{} -- (20.4, 7.2);
+		\draw[wire] (20.4, 4.6) -- (20.4, 5.2)
+		to[C, l_={\shortstack[l]{\textbf{C2}\\\scriptsize 100\,nF\\\tiny (104)}}] (20.4, 7.2);
+		
+		\draw[rail] (22.1, 9.35) -- (22.1, 6.72);
+		\draw[wire] (22.1, 5.68) -- (22.1, 4.6);
+		\draw[wire, fill=white] (21.96, 6.56) rectangle (22.24, 6.74);
+		\draw[wire, fill=white] (21.96, 5.66) rectangle (22.24, 5.84);
+		\draw[wire, fill=white] (22.1, 6.2) circle (0.42);
+		\node[font=\normalsize\bfseries] at (22.1, 6.2) {M};
+		\node[anchor=west, align=left] at (22.62, 6.2)
+		{\textbf{\scriptsize M1}\\[-1pt]{\scriptsize DC Motor}\\[-2pt]{\tiny\color{muted} (Original)}};
+		
+		\draw[framecol, line width=0.8pt] (-0.85, -1.50) rectangle (24.45, 10.15);
+		\draw[framecol, line width=0.6pt] (-0.85, -0.50) -- (24.45, -0.50);
+		\draw[framecol, line width=0.6pt] (15.8, -0.50) -- (15.8, -1.50);
+		
+		\node[anchor=west, align=left, font=\scriptsize, text=muted] at (-0.6, -1.00)
+		{\textbf{Notes:} All GND symbols share a common return. R1/R2 steps the +4.5\,V trigger down to $\approx 2.25\,\text{V}$ (active-high, 3.3\,V logic safe).\\
+			R3/C3 low-pass filters PWM audio ($f_c \approx 15.9\,\text{kHz}$); D1 clamps kickback; C2 suppresses brush EMI; C1 buffers motor start-up droop.};
+		
+		\node[anchor=west, align=left, font=\scriptsize, text=wirecol] at (16.05, -1.00)
+		{\textbf{Audio-Reactive Animatronic Retrofit — Schematic}\\
+			{\color{muted}MCU: Raspberry Pi Pico 2 \;\textbar\; Supply: 4.5\,V (3$\times$ AA)}};
+		
+	\end{circuitikz}
+\end{document}
