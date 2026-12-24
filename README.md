@@ -104,6 +104,9 @@ The script prints a ready-to-paste `CHOREOGRAPHIES` dictionary to `stdout` and a
 
 ## Quick Start
 
+> [!CAUTION]
+> **Always disconnect battery power before plugging in USB.** Make sure the main ON/OFF switch is set to **OFF** (or the 3× AA batteries are removed) whenever the Pico 2 is connected to a computer to upload firmware or `.mp3` files. Powering `VSYS` from the batteries while USB is plugged in is a fast way to fry everything (ask how I know).
+
 ### 1. Prepare the Pico 2
 - Install CircuitPython on the Raspberry Pi Pico 2.
 - Copy `firmware/code.py` to the `CIRCUITPY` root.
@@ -129,6 +132,7 @@ python3 tools/generate_choreography.py song.mp3
 - Offline schedules must be pasted manually into `code.py`.
 - RMS energy tracks intensity, not true beat grids or BPM.
 - Mechanical timing drift increases slightly as AA cells sag toward end-of-life (no closed-loop feedback).
+- No power-ORing / reverse-current protection diode on `VSYS`: battery power **must** be switched off before connecting USB (well well well...).
 - Zero telemetry. Santa does not report how much joy he has delivered.
 
 ## Repository Structure
